@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ladder — 24-Week Training &amp; Placement Log</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14181F">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14181F;
+    --panel:#1B212B;
+    --panel-2:#222937;
+    --line:#2B3342;
+    --paper:#ECE8E0;
+    --muted:#8B93A0;
+    --gold:#D9A441;
+    --gold-dim:#8A6A2F;
+    --sage:#6FA383;
+    --sage-dim:#3F5C4C;
+    --rust:#C1633B;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 10px;
+    line-height:1.1;
+  }
+  .sub{color:var(--muted);font-size:15px;line-height:1.6;max-width:60ch;margin:0;}
+
+  /* ---- Stats bar (XP / level / streak) ---- */
+  .stats-bar{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 18px;margin-top:22px;
+  }
+  .stat-level{display:flex;align-items:center;gap:10px;flex:none;}
+  .level-badge{
+    width:38px;height:38px;border-radius:50%;background:var(--gold);color:#2A1F0A;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:15px;flex:none;
+  }
+  .level-badge .lv-num{display:block;}
+  .level-txt{font-size:13px;color:var(--muted);}
+  .level-txt b{color:var(--paper);font-weight:500;}
+  .xp-wrap{flex:1;min-width:140px;}
+  .xp-top{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:5px;}
+  .xp-bar{height:8px;background:var(--panel-2);border-radius:4px;overflow:hidden;border:1px solid var(--line);}
+  .xp-fill{height:100%;background:var(--gold);width:0%;transition:width .3s ease;}
+  .streak-chip{
+    display:flex;align-items:center;gap:6px;flex:none;
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--paper);
+    background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:6px 14px;
+  }
+  .streak-chip .flame{color:var(--rust);}
+  .game-toast{
+    max-height:0;overflow:hidden;opacity:0;
+    background:var(--sage-dim);border:1px solid var(--sage);color:var(--paper);
+    border-radius:8px;font-size:13.5px;padding:0 14px;margin-top:0;
+    transition:all .3s ease;
+  }
+  .game-toast.show{max-height:60px;opacity:1;padding:10px 14px;margin-top:14px;}
+  nav.tabs{
+    display:flex;gap:4px;margin:28px 0 24px;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    background:none;border:none;color:var(--muted);
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:500;
+    padding:10px 4px;margin-right:24px;cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  nav.tabs button:hover{color:var(--paper);}
+  nav.tabs button.active{color:var(--paper);border-bottom-color:var(--gold);}
+  section.view{display:none;}
+  section.view.active{display:block;}
+
+  /* ---- Logger ---- */
+  .logger-form{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:end;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:28px;
+  }
+  .field label{
+    display:block;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;
+  }
+  .field select, .field input{
+    width:100%;background:var(--ink);border:1px solid var(--line);color:var(--paper);
+    padding:9px 10px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13.5px;
+  }
+  .field select:focus, .field input:focus{outline:none;border-color:var(--gold);}
+  .field input::placeholder{color:var(--muted);}
+  #saveEntry{
+    background:var(--gold);border:1px solid var(--gold);color:#2A1F0A;font-weight:500;
+    padding:9px 18px;border-radius:8px;cursor:pointer;font-size:13.5px;white-space:nowrap;
+  }
+  #saveEntry:hover{background:#E4B15C;}
+  .hist-title{
+    font-family:'Fraunces',serif;font-weight:600;font-size:17px;margin:0 0 12px;
+  }
+  table.hist{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.hist th{
+    text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;
+  }
+  table.hist td{padding:10px;border-bottom:1px solid var(--line);}
+  table.hist tr:last-child td{border-bottom:none;}
+  table.hist td.num{font-family:'JetBrains Mono',monospace;color:var(--gold);white-space:nowrap;}
+  table.hist td.date{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12.5px;white-space:nowrap;}
+  .del-btn{
+    background:none;border:1px solid var(--line);color:var(--rust);
+    width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;
+  }
+  .del-btn:hover{border-color:var(--rust);background:rgba(193,99,59,.12);}
+  .empty-hist{color:var(--muted);font-size:13.5px;padding:20px 4px;}
+  @media(max-width:640px){
+    .logger-form{grid-template-columns:1fr 1fr;}
+    #saveEntry{grid-column:1/-1;}
+  }
+
+  /* ---- Ladder ---- */
+  .ladder-row{display:flex;gap:28px;align-items:flex-start;margin-bottom:24px;}
+  .ladder{
+    display:flex;flex-direction:column-reverse;gap:3px;
+    padding:14px 10px;background:var(--panel);border-radius:var(--radius);
+    border:1px solid var(--line);
+  }
+  .rung{
+    width:34px;height:15px;border-radius:3px;
+    background:var(--panel-2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);
+    cursor:pointer;transition:transform .1s ease;
+  }
+  .rung:hover{transform:scale(1.06);}
+  .rung.current{background:var(--gold);border-color:var(--gold);color:#2A1F0A;font-weight:500;}
+  .rung.past{background:var(--sage-dim);border-color:var(--sage-dim);color:var(--paper);}
+  .phase-nav{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .phase-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;cursor:pointer;transition:border-color .15s ease;
+  }
+  .phase-card:hover{border-color:var(--gold-dim);}
+  .phase-card.active{border-color:var(--gold);}
+  .phase-card .pn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);margin:0 0 4px;}
+  .phase-card h4{margin:0 0 4px;font-family:'Fraunces',serif;font-size:15px;font-weight:600;}
+  .phase-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.4;}
+
+  .week-label{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);
+    margin-bottom:6px;
+  }
+  .week-label b{color:var(--gold);}
+
+  .rule-box{
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px;margin-bottom:20px;
+    font-size:14px;line-height:1.6;color:var(--paper);
+  }
+  .rule-box b{color:var(--gold);}
+
+  table.plan{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.plan th{
+    text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;
+  }
+  table.plan td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.plan tr:last-child td{border-bottom:none;}
+  table.plan td.ex{font-weight:500;}
+  table.plan td.num{font-family:'JetBrains Mono',monospace;color:var(--gold);white-space:nowrap;}
+  table.plan td.note{color:var(--muted);font-size:12.5px;}
+  .group-tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+    margin:18px 0 4px;
+  }
+
+  /* ---- Checklist ---- */
+  .day-picker{display:flex;gap:8px;margin-bottom:6px;}
+  .day-picker button{
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;
+  }
+  .day-picker button.active{color:var(--ink);background:var(--gold);border-color:var(--gold);}
+  .date-note{font-size:12px;color:var(--muted);margin-bottom:20px;font-family:'JetBrains Mono',monospace;}
+
+  .progress-bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:24px;border:1px solid var(--line);}
+  .progress-fill{height:100%;background:var(--sage);width:0%;transition:width .25s ease;}
+
+  .block{margin-bottom:18px;}
+  .block-time{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);
+    margin:0 0 8px;letter-spacing:.04em;
+  }
+  .task{
+    display:flex;align-items:flex-start;gap:12px;padding:11px 14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    margin-bottom:6px;cursor:pointer;transition:border-color .15s ease, background .15s ease;
+  }
+  .task:hover{border-color:var(--gold-dim);}
+  .task.done{background:var(--sage-dim);border-color:var(--sage-dim);}
+  .task .box{
+    width:18px;height:18px;border-radius:4px;border:1.5px solid var(--muted);
+    flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:transparent;
+  }
+  .task.done .box{background:var(--sage);border-color:var(--sage);color:#12251C;}
+  .task .txt{font-size:14px;line-height:1.5;}
+  .task.done .txt{color:var(--paper);text-decoration:line-through;text-decoration-color:var(--muted);}
+  .task .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .reset-row{margin-top:24px;display:flex;justify-content:flex-end;}
+  .reset-row button{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    font-size:12px;padding:8px 14px;border-radius:8px;cursor:pointer;
+  }
+  .reset-row button:hover{border-color:var(--rust);color:var(--rust);}
+
+  @media(max-width:640px){
+    .ladder-row{flex-direction:column;}
+    .phase-nav{grid-template-columns:repeat(2,1fr);}
+    table.plan{font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Weeks 01–24 · Gym + HR Placement Prep</p>
+    <h1>The Ladder</h1>
+    <p class="sub">One program, one climb. Six phases of progressive overload on the left, the daily rhythm on the right. Tick what you finish — it's saved for today, every day.</p>
+
+    <div class="stats-bar">
+      <div class="stat-level">
+        <div class="level-badge"><span class="lv-num" id="levelNum">1</span></div>
+        <div class="level-txt"><b id="levelName">Rookie</b><br>Level <span id="levelNum2">1</span></div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-top"><span id="xpNow">0 XP</span><span id="xpToGo">150 to next level</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+      <div class="streak-chip"><span class="flame">🔥</span><span id="streakNum">0</span>&nbsp;day streak</div>
+    </div>
+    <div class="game-toast" id="gameToast"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="program">24-week program</button>
+    <button data-tab="checklist">Daily checklist</button>
+    <button data-tab="logger">Workout logger</button>
+  </nav>
+
+  <!-- ================= PROGRAM VIEW ================= -->
+  <section class="view active" id="view-program">
+
+    <div class="ladder-row">
+      <div class="ladder" id="ladder"></div>
+      <div class="phase-nav" id="phaseNav"></div>
+    </div>
+
+    <div class="week-label">Week <b id="weekNum">1</b> of 24 &nbsp;·&nbsp; Phase <span id="phaseNum">1</span> of 6</div>
+    <div class="rule-box" id="phaseRule"></div>
+
+    <div id="planTables"></div>
+
+  </section>
+
+  <!-- ================= CHECKLIST VIEW ================= -->
+  <section class="view" id="view-checklist">
+
+    <div class="day-picker" id="dayPicker">
+      <button data-day="weekday" class="active">Mon–Fri</button>
+      <button data-day="saturday">Saturday</button>
+      <button data-day="sunday">Sunday</button>
+    </div>
+    <p class="date-note" id="dateNote"></p>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div id="checklistBlocks"></div>
+
+    <div class="reset-row"><button id="resetBtn">Clear today's ticks</button></div>
+
+  </section>
+
+  <!-- ================= LOGGER VIEW ================= -->
+  <section class="view" id="view-logger">
+
+    <div class="logger-form">
+      <div class="field">
+        <label for="logExercise">Choose exercise</label>
+        <select id="logExercise"></select>
+      </div>
+      <div class="field">
+        <label for="logWeight">Weight (kg)</label>
+        <input type="number" id="logWeight" step="0.5" min="0" placeholder="20">
+      </div>
+      <div class="field">
+        <label for="logReps">Reps achieved</label>
+        <input type="text" id="logReps" placeholder="e.g. 12, 11">
+      </div>
+      <button id="saveEntry">Save entry</button>
+    </div>
+
+    <h3 class="hist-title">History log</h3>
+    <div id="histWrap"></div>
+
+  </section>
+
+</div>
+
+<footer style="text-align:center;padding:20px 0 10px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;">
+  made by Anubhav:)
+</footer>
+
+<script>
+/* ---------------- Local storage wrapper ----------------
+   This file runs as a standalone page in your own browser, so it saves
+   its data with the browser's built-in localStorage — everything stays
+   on this device, tied to wherever this file is opened from. */
+const localStore = {
+  get(key){
+    const v = localStorage.getItem(key);
+    return v === null ? null : { value: v };
+  },
+  set(key, value){
+    localStorage.setItem(key, value);
+    return { value };
+  }
+};
+
+/* ---------------- DATA: 24-week phase program ---------------- */
+const phases = [
+  {
+    range:[1,4], title:"Foundation", tag:"Groove the pattern",
+    rule:"<b>Rule:</b> 2 sets on everything, mid-range reps, lighter end of each weight band. The only job this month is clean form and full range of motion — don't chase weight yet.",
+    rows:[
+      {group:"Push / Pull", items:[
+        ["Chest Press","2","10–12","15–20 kg","Learn the groove, controlled tempo"],
+        ["Incline Chest Press","2","10–12","15–20 kg","Same weight as flat press to start"],
+        ["Lat Pulldown","2","10–12","20–25 kg","Full stretch at top, squeeze at bottom"],
+        ["Cable Row","2","10–12","20–25 kg","Shoulders down, no shrugging"],
+        ["Shoulder Press","2","10–12","10–15 kg","Light end — protect the shoulder joint"],
+        ["Lateral Raise","2","12–15","3–5 kg/hand","Slight bend in elbow, no swinging"],
+      ]},
+      {group:"Arms", items:[
+        ["Bicep Curl","2","10–12","5–7.5 kg/hand","Elbows pinned to sides"],
+        ["Hammer Curl","2","10–12","5–7.5 kg/hand","Neutral grip, slow negative"],
+        ["Reverse Curl","2","10–12","2.5–5 kg/hand","Light — forearm/elbow tendons need time"],
+      ]},
+      {group:"Core & carry", items:[
+        ["Farmer Carry","2","20–30 sec","7.5–10 kg/hand","Ribs down, don't lean side to side"],
+        ["Cable Crunch","2","12–15","10–15 kg","Round the spine, don't just hinge hips"],
+        ["Hanging Knee Raise","2","8–12","Bodyweight","Control the swing, no kipping"],
+        ["Plank","2","20–30 sec","Bodyweight","Neutral spine, glutes engaged"],
+      ]},
+    ]
+  },
+  {
+    range:[5,8], title:"Double progression", tag:"Reps first, then load",
+    rule:"<b>Rule:</b> once both sets hit the top of the rep range with 2 reps left in reserve, add the smallest possible increment — 2.5–5&nbsp;kg on machines/cables, 1–2.5&nbsp;kg per dumbbell — and drop back to the bottom of the rep range. Everything still 2 sets.",
+    rows:[
+      {group:"Push / Pull", items:[
+        ["Chest Press","2","10–12","15–20 kg → +2.5–5 kg","Progress when 2×12 feels controlled"],
+        ["Incline Chest Press","2","10–12","15–20 kg → +2.5–5 kg","Same progression as flat press"],
+        ["Lat Pulldown","2","10–12","20–25 kg → +2.5–5 kg","Same progression"],
+        ["Cable Row","2","10–12","20–25 kg → +2.5–5 kg","Same progression"],
+        ["Shoulder Press","2","10–12","10–15 kg → +1–2.5 kg","Go slower here than chest/back"],
+        ["Lateral Raise","2","12–15","3–5 kg → +0.5–1 kg","Bump only once 2×15 feels easy"],
+      ]},
+      {group:"Arms", items:[
+        ["Bicep Curl","2","10–12","5–7.5 kg → +1–2.5 kg","Same progression"],
+        ["Hammer Curl","2","10–12","5–7.5 kg → +1–2.5 kg","Same progression"],
+        ["Reverse Curl","2","10–12","2.5–5 kg → +0.5–1 kg","Small jumps only"],
+      ]},
+      {group:"Core & carry", items:[
+        ["Farmer Carry","2","30–40 sec","7.5–10 kg → +2.5–5 kg","Add weight once 30 sec is easy, not before"],
+        ["Cable Crunch","2","12–15 → 15","10–15 kg → +2.5–5 kg","Add weight after clean 2×15"],
+        ["Hanging Knee Raise","2","10–12 → 12","Bodyweight","12 clean reps both sets = mastered"],
+        ["Plank","2","30–40 sec","Bodyweight","Build toward 45 sec"],
+      ]},
+    ]
+  },
+  {
+    range:[9,12], title:"Add volume", tag:"Third set on the big lifts",
+    rule:"<b>Rule:</b> add a 3rd set to the four main compound lifts (chest press, incline press, lat pulldown, cable row). Everything else stays at 2 sets, still double progression underneath.",
+    rows:[
+      {group:"Push / Pull — now 3 sets", items:[
+        ["Chest Press","3","10–12","Current working weight","3rd set can drop 1–2 reps if needed"],
+        ["Incline Chest Press","3","10–12","Current working weight","Same as above"],
+        ["Lat Pulldown","3","10–12","Current working weight","Same as above"],
+        ["Cable Row","3","10–12","Current working weight","Same as above"],
+      ]},
+      {group:"Shoulders / arms — still 2 sets", items:[
+        ["Shoulder Press","2","10–12","Current working weight","Continue double progression"],
+        ["Lateral Raise","2","12–15","Current working weight","Continue double progression"],
+        ["Bicep Curl","2","10–12","Current working weight","Continue double progression"],
+        ["Hammer Curl","2","10–12","Current working weight","Continue double progression"],
+        ["Reverse Curl","2","10–12","Current working weight","Continue double progression"],
+      ]},
+      {group:"Core & carry", items:[
+        ["Farmer Carry","2","40–50 sec","Current working weight","Push toward 50 sec before next jump"],
+        ["Cable Crunch","2","15 → 18","Current working weight","Add weight after clean 2×18"],
+        ["Hanging Knee Raise","2","12 → 15","Bodyweight or light ankle weight","Add ankle weight if bodyweight is easy"],
+        ["Plank","2","45 sec","Bodyweight","Hold steady, no sagging hips"],
+      ]},
+    ]
+  },
+  {
+    range:[13,16], title:"Intensity", tag:"Tighter rest, harder finishes",
+    rule:"<b>Rule:</b> cut rest on isolation work (curls, lateral raise, reverse curl) to 45–60 sec so density goes up. Keep full rest (90–120 sec) on the compound lifts — they're still adding load.",
+    rows:[
+      {group:"Push / Pull — 3 sets", items:[
+        ["Chest Press","3","8–10","Heavier end of band","Slightly fewer reps, more load"],
+        ["Incline Chest Press","3","8–10","Heavier end of band","Same"],
+        ["Lat Pulldown","3","8–10","Heavier end of band","Same"],
+        ["Cable Row","3","8–10","Heavier end of band","Same"],
+      ]},
+      {group:"Shoulders / arms — 45–60 sec rest", items:[
+        ["Shoulder Press","2","10–12","Continue progression","Keep full rest here (shoulder joint)"],
+        ["Lateral Raise","2","12–15","Continue progression","45–60 sec rest between sets"],
+        ["Bicep Curl","2","10–12","Continue progression","45–60 sec rest"],
+        ["Hammer Curl","2","10–12","Continue progression","45–60 sec rest"],
+        ["Reverse Curl","2","10–12","Continue progression","45–60 sec rest"],
+      ]},
+      {group:"Core & carry", items:[
+        ["Farmer Carry","2","50–60 sec","Continue progression","Grip is the limiter now, not legs"],
+        ["Cable Crunch","2","15–20","Continue progression","Add weight after clean 2×20"],
+        ["Hanging Knee Raise","2","15","With light ankle weight","Slow eccentric, 2 sec down"],
+        ["Plank","2","50–60 sec","Bodyweight","Add a shoulder-tap variation if easy"],
+      ]},
+    ]
+  },
+  {
+    range:[17,20], title:"Peak", tag:"Heaviest working sets of the block",
+    rule:"<b>Rule:</b> top of your weight band on every compound lift, still 2 reps in reserve — this is not a max-out, it's the heaviest sustainable working weight. If exams are heavy this fortnight, it's fine to hold weight steady rather than push.",
+    rows:[
+      {group:"Push / Pull — 3 sets", items:[
+        ["Chest Press","3","6–8","Top of current band","Heaviest clean weight, form stays strict"],
+        ["Incline Chest Press","3","6–8","Top of current band","Same"],
+        ["Lat Pulldown","3","6–8","Top of current band","Same"],
+        ["Cable Row","3","6–8","Top of current band","Same"],
+      ]},
+      {group:"Shoulders / arms", items:[
+        ["Shoulder Press","2","8–10","Top of current band","Still cautious on reps here"],
+        ["Lateral Raise","2","12–15","Continue progression","Hold if shoulders feel cranky"],
+        ["Bicep Curl","2","8–10","Top of current band","Heaviest clean weight"],
+        ["Hammer Curl","2","8–10","Top of current band","Heaviest clean weight"],
+        ["Reverse Curl","2","10–12","Continue progression","Small loads only, protect the elbow"],
+      ]},
+      {group:"Core & carry", items:[
+        ["Farmer Carry","2","60 sec","Heaviest comfortable pair","This is close to the ceiling for this block"],
+        ["Cable Crunch","2","15–20","Top of current band","Heaviest clean weight"],
+        ["Hanging Knee Raise","2","15","With ankle weight","Add weight only if form is clean"],
+        ["Plank","2","60 sec","Bodyweight","This is the target hold for the block"],
+      ]},
+    ]
+  },
+  {
+    range:[21,24], title:"Deload & reset", tag:"Week 21 light, then rebuild",
+    rule:"<b>Rule:</b> week 21 — drop every weight by about 40% and use 2 sets across the board, just moving well. Weeks 22–24 — climb back to your week-20 numbers; if you get there early, that's your new baseline for the next 24-week block.",
+    rows:[
+      {group:"Week 21 — deload", items:[
+        ["All lifts","2","10–12","≈60% of week-20 weight","Focus on tempo and breathing, not effort"],
+        ["Plank / Hanging Knee Raise","2","Comfortable range","Bodyweight","Mobility-first, no pushing to failure"],
+      ]},
+      {group:"Weeks 22–24 — rebuild", items:[
+        ["Chest / Incline Press","3","8–12","Climb back to week-20 weight","Re-earn the top weight, don't jump straight there"],
+        ["Lat Pulldown / Cable Row","3","8–12","Climb back to week-20 weight","Same"],
+        ["Shoulder Press / Lateral Raise","2","10–15","Climb back to week-20 weight","Same"],
+        ["Curls (Bicep / Hammer / Reverse)","2","8–12","Climb back to week-20 weight","Same"],
+        ["Farmer Carry","2","Up to 60 sec","Climb back to week-20 pair","Same"],
+        ["Cable Crunch / Knee Raise / Plank","2","Top of week-20 range","Bodyweight or week-20 load","By week 24, reassess and plan the next block"],
+      ]},
+    ]
+  },
+];
+
+let currentWeek = 1;
+
+function renderLadder(){
+  const ladder = document.getElementById('ladder');
+  ladder.innerHTML = '';
+  for(let w=1; w<=24; w++){
+    const r = document.createElement('div');
+    r.className = 'rung' + (w===currentWeek ? ' current' : (w<currentWeek ? ' past' : ''));
+    r.textContent = w;
+    r.title = 'Week ' + w;
+    r.addEventListener('click', ()=>{ currentWeek = w; renderAll(); });
+    ladder.appendChild(r);
+  }
+}
+
+function phaseIndexForWeek(w){
+  return phases.findIndex(p => w >= p.range[0] && w <= p.range[1]);
+}
+
+function renderPhaseNav(){
+  const nav = document.getElementById('phaseNav');
+  nav.innerHTML = '';
+  const activeIdx = phaseIndexForWeek(currentWeek);
+  phases.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'phase-card' + (i===activeIdx ? ' active' : '');
+    card.innerHTML = `<p class="pn">Weeks ${p.range[0]}–${p.range[1]}</p><h4>${p.title}</h4><p>${p.tag}</p>`;
+    card.addEventListener('click', ()=>{ currentWeek = p.range[0]; renderAll(); });
+    nav.appendChild(card);
+  });
+}
+
+function renderPlan(){
+  const idx = phaseIndexForWeek(currentWeek);
+  const p = phases[idx];
+  document.getElementById('weekNum').textContent = currentWeek;
+  document.getElementById('phaseNum').textContent = idx+1;
+  document.getElementById('phaseRule').innerHTML = p.rule;
+
+  const container = document.getElementById('planTables');
+  container.innerHTML = '';
+  p.rows.forEach(group=>{
+    const tag = document.createElement('div');
+    tag.className = 'group-tag';
+    tag.textContent = group.group;
+    container.appendChild(tag);
+
+    const table = document.createElement('table');
+    table.className = 'plan';
+    table.innerHTML = `<tr><th>Exercise</th><th>Sets</th><th>Reps/time</th><th>Weight</th><th>Note</th></tr>`;
+    group.items.forEach(row=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="ex">${row[0]}</td><td class="num">${row[1]}</td><td class="num">${row[2]}</td><td class="num">${row[3]}</td><td class="note">${row[4]}</td>`;
+      table.appendChild(tr);
+    });
+    container.appendChild(table);
+  });
+}
+
+function renderAll(){
+  renderLadder();
+  renderPhaseNav();
+  renderPlan();
+}
+renderAll();
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- Checklist data ---------------- */
+const checklists = {
+  weekday: [
+    {time:"7:00 – 7:20", tasks:[
+      {id:"wake", label:"Wake up", sub:"Water, sunlight, no phone"},
+    ]},
+    {time:"7:20 – 8:00", tasks:[
+      {id:"mobility", label:"Stretching, mobility, pranayama", sub:"Back and sciatica care"},
+    ]},
+    {time:"8:00 – 9:00", tasks:[
+      {id:"gym", label:"Gym — strength, cardio, mobility"},
+    ]},
+    {time:"9:00 – 9:30", tasks:[
+      {id:"breakfast", label:"Breakfast"},
+    ]},
+    {time:"10:00 – 4:00", tasks:[
+      {id:"college", label:"College", sub:"Ask one question today"},
+    ]},
+    {time:"4:00 – 4:30", tasks:[
+      {id:"french", label:"French"},
+    ]},
+    {time:"4:30 – 5:00", tasks:[
+      {id:"english", label:"Read English aloud", sub:"TED shadowing / interview answers"},
+    ]},
+    {time:"5:00", tasks:[
+      {id:"snacks", label:"Snacks"},
+    ]},
+    {time:"5:30 – 8:00", tasks:[
+      {id:"analytics", label:"HR analytics", sub:"Alternate: Python / Power BI / dashboard project"},
+    ]},
+    {time:"8:00 – 9:00", tasks:[
+      {id:"placement", label:"HR placement block", sub:"Rotate: interview questions / GD / resume / case studies"},
+    ]},
+    {time:"9:00", tasks:[
+      {id:"dinner", label:"Dinner"},
+    ]},
+    {time:"10:00 – 11:00", tasks:[
+      {id:"reading", label:"Reading block", sub:"Alternate: psychology / philosophy / any book"},
+    ]},
+    {time:"11:00 – 12:00", tasks:[
+      {id:"fun", label:"Fun — anime or manga", sub:"One episode, no guilt"},
+    ]},
+    {time:"12:00", tasks:[
+      {id:"sleep", label:"Sleep"},
+    ]},
+  ],
+  saturday: [
+    {time:"Morning", tasks:[
+      {id:"art", label:"Digital art", sub:"Learn something creative"},
+      {id:"analytics-proj", label:"Analytics project"},
+    ]},
+    {time:"Afternoon", tasks:[
+      {id:"gym", label:"Gym"},
+      {id:"yt", label:"YouTube — interviews / confidence building"},
+    ]},
+    {time:"Evening", tasks:[
+      {id:"news", label:"Current affairs catch-up", sub:"Whole week, from Insta"},
+    ]},
+    {time:"Night", tasks:[
+      {id:"movie", label:"Movie with popcorn", sub:"Mandatory recharge"},
+    ]},
+  ],
+  sunday: [
+    {time:"Morning", tasks:[
+      {id:"selfcare", label:"Hair oil, scalp massage"},
+      {id:"chores", label:"Laundry, room cleaning"},
+      {id:"art", label:"Digital art", sub:"Learn something creative"},
+      {id:"planning", label:"Weekly planning"},
+    ]},
+    {time:"Afternoon", tasks:[
+      {id:"analytics-proj", label:"Analytics project"},
+      {id:"yt", label:"YouTube — interviews / confidence building"},
+    ]},
+    {time:"Night", tasks:[
+      {id:"movie", label:"Movie with popcorn", sub:"Mandatory recharge"},
+      {id:"sleep-early", label:"Sleep early"},
+    ]},
+  ],
+};
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function defaultDayType(){
+  const dow = new Date().getDay(); // 0 sun .. 6 sat
+  if(dow===0) return 'sunday';
+  if(dow===6) return 'saturday';
+  return 'weekday';
+}
+
+let currentDayType = defaultDayType();
+let checkState = {};
+
+async function loadChecklistState(){
+  const key = 'checklist:' + todayKey();
+  try{
+    const res = localStore.get(key);
+    checkState = res ? JSON.parse(res.value) : {};
+  }catch(e){
+    checkState = {};
+  }
+  renderChecklist();
+}
+
+async function saveChecklistState(){
+  const key = 'checklist:' + todayKey();
+  try{
+    localStore.set(key, JSON.stringify(checkState));
+  }catch(e){
+    console.error('Storage error', e);
+  }
+}
+
+function renderChecklist(){
+  document.querySelectorAll('.day-picker button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.day === currentDayType);
+  });
+  const d = new Date();
+  document.getElementById('dateNote').textContent =
+    d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) + ' · saved for today only';
+
+  const blocks = checklists[currentDayType];
+  const container = document.getElementById('checklistBlocks');
+  container.innerHTML = '';
+  let total = 0, done = 0;
+
+  blocks.forEach(block=>{
+    const b = document.createElement('div');
+    b.className = 'block';
+    const t = document.createElement('p');
+    t.className = 'block-time';
+    t.textContent = block.time;
+    b.appendChild(t);
+
+    block.tasks.forEach(task=>{
+      total++;
+      const isDone = !!checkState[task.id];
+      if(isDone) done++;
+      const row = document.createElement('div');
+      row.className = 'task' + (isDone ? ' done' : '');
+      row.innerHTML = `<div class="box">${isDone ? '<i>✓</i>' : ''}</div><div class="txt">${task.label}${task.sub ? '<span class="sub">'+task.sub+'</span>' : ''}</div>`;
+      row.addEventListener('click', ()=>{
+        checkState[task.id] = !checkState[task.id];
+        saveChecklistState();
+        applyTaskXpChange(checkState[task.id]);
+        renderChecklist();
+      });
+      b.appendChild(row);
+    });
+    container.appendChild(b);
+  });
+
+  document.getElementById('progressFill').style.width = (total ? Math.round(done/total*100) : 0) + '%';
+}
+
+document.querySelectorAll('.day-picker button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentDayType = btn.dataset.day;
+    renderChecklist();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  revertTodayXp();
+  checkState = {};
+  saveChecklistState();
+  renderChecklist();
+});
+
+/* ---------------- Gamification: XP, levels, streaks ---------------- */
+loadChecklistState();
+
+const GAME_KEY = 'game:stats';
+const XP_PER_TASK = 10;
+const DAY_BONUS = 50;
+const LEVEL_XP = 150;
+const levelNames = ["Rookie","Grinder","Contender","Closer","Operator","Specialist","Veteran","Elite","Placement-ready","Legend"];
+
+let gameState = { xp:0, completedDates:[] };
+let toastTimer = null;
+
+async function loadGameState(){
+  try{
+    const res = localStore.get(GAME_KEY);
+    gameState = res ? JSON.parse(res.value) : { xp:0, completedDates:[] };
+  }catch(e){
+    gameState = { xp:0, completedDates:[] };
+  }
+  renderStats();
+}
+
+async function saveGameState(){
+  try{
+    localStore.set(GAME_KEY, JSON.stringify(gameState));
+  }catch(e){
+    console.error('Storage error', e);
+  }
+}
+
+function levelForXp(xp){ return Math.floor(xp / LEVEL_XP) + 1; }
+function levelTitle(level){ return levelNames[(level-1) % levelNames.length]; }
+
+function dayFullyDone(){
+  const blocks = checklists[currentDayType];
+  let total = 0, done = 0;
+  blocks.forEach(b => b.tasks.forEach(t=>{ total++; if(checkState[t.id]) done++; }));
+  return total > 0 && done === total;
+}
+
+function computeStreak(){
+  const set = new Set(gameState.completedDates);
+  function fmt(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
+  function runFrom(startDate){
+    let count = 0;
+    let cur = new Date(startDate);
+    while(set.has(fmt(cur))){ count++; cur.setDate(cur.getDate()-1); }
+    return count;
+  }
+  const today = new Date();
+  if(set.has(fmt(today))) return runFrom(today);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate()-1);
+  return runFrom(yesterday);
+}
+
+function showToast(msg){
+  const el = document.getElementById('gameToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.classList.remove('show'); }, 3500);
+}
+
+function renderStats(){
+  const level = levelForXp(gameState.xp);
+  const xpIntoLevel = gameState.xp % LEVEL_XP;
+  const pct = Math.round((xpIntoLevel / LEVEL_XP) * 100);
+  document.getElementById('levelNum').textContent = level;
+  document.getElementById('levelNum2').textContent = level;
+  document.getElementById('levelName').textContent = levelTitle(level);
+  document.getElementById('xpNow').textContent = gameState.xp + ' XP';
+  document.getElementById('xpToGo').textContent = (LEVEL_XP - xpIntoLevel) + ' to next level';
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('streakNum').textContent = computeStreak();
+}
+
+function applyTaskXpChange(nowDone){
+  const levelBefore = levelForXp(gameState.xp);
+  gameState.xp = Math.max(0, gameState.xp + (nowDone ? XP_PER_TASK : -XP_PER_TASK));
+
+  const dateStr = todayKey();
+  const wasCompleted = gameState.completedDates.includes(dateStr);
+  const allDoneNow = dayFullyDone();
+  const messages = [];
+
+  if(allDoneNow && !wasCompleted){
+    gameState.xp += DAY_BONUS;
+    gameState.completedDates.push(dateStr);
+    messages.push('Day complete — +' + DAY_BONUS + ' XP bonus');
+  } else if(!allDoneNow && wasCompleted){
+    gameState.xp = Math.max(0, gameState.xp - DAY_BONUS);
+    gameState.completedDates = gameState.completedDates.filter(d => d !== dateStr);
+  }
+
+  const levelAfter = levelForXp(gameState.xp);
+  if(levelAfter > levelBefore){
+    messages.push('Level up — now level ' + levelAfter + ' (' + levelTitle(levelAfter) + ')');
+  }
+
+  saveGameState();
+  renderStats();
+  if(messages.length) showToast(messages.join(' · '));
+}
+
+function revertTodayXp(){
+  const doneCount = Object.values(checkState).filter(Boolean).length;
+  gameState.xp = Math.max(0, gameState.xp - doneCount * XP_PER_TASK);
+  const dateStr = todayKey();
+  if(gameState.completedDates.includes(dateStr)){
+    gameState.xp = Math.max(0, gameState.xp - DAY_BONUS);
+    gameState.completedDates = gameState.completedDates.filter(d => d !== dateStr);
+  }
+  saveGameState();
+  renderStats();
+}
+
+loadGameState();
+
+/* ---------------- Workout logger ---------------- */
+const exerciseList = [
+  "Chest Press","Incline Chest Press","Lat Pulldown","Cable Row","Shoulder Press",
+  "Lateral Raise","Bicep Curl","Hammer Curl","Reverse Curl","Farmer Carry",
+  "Cable Crunch","Hanging Knee Raise","Plank"
+];
+
+const logExercise = document.getElementById('logExercise');
+exerciseList.forEach(name=>{
+  const opt = document.createElement('option');
+  opt.value = name;
+  opt.textContent = name;
+  logExercise.appendChild(opt);
+});
+
+let logEntries = [];
+const LOG_KEY = 'workout-log:entries';
+
+async function loadLogEntries(){
+  try{
+    const res = localStore.get(LOG_KEY);
+    logEntries = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    logEntries = [];
+  }
+  renderHistory();
+}
+
+async function saveLogEntries(){
+  try{
+    localStore.set(LOG_KEY, JSON.stringify(logEntries));
+  }catch(e){
+    console.error('Storage error', e);
+  }
+}
+
+function renderHistory(){
+  const wrap = document.getElementById('histWrap');
+  if(!logEntries.length){
+    wrap.innerHTML = '<p class="empty-hist">No entries yet. Log a set above once you finish it.</p>';
+    return;
+  }
+  const rows = logEntries.slice().reverse().map(entry=>`
+    <tr>
+      <td>${entry.exercise}</td>
+      <td class="num">${entry.weight} kg</td>
+      <td class="num">${entry.reps}</td>
+      <td class="date">${entry.date}</td>
+      <td><button class="del-btn" data-id="${entry.id}" aria-label="Delete entry">✕</button></td>
+    </tr>`).join('');
+  wrap.innerHTML = `
+    <table class="hist">
+      <tr><th>Exercise</th><th>Weight</th><th>Reps achieved</th><th>Date</th><th></th></tr>
+      ${rows}
+    </table>`;
+  wrap.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      logEntries = logEntries.filter(e=>e.id !== btn.dataset.id);
+      saveLogEntries();
+      renderHistory();
+    });
+  });
+}
+
+document.getElementById('saveEntry').addEventListener('click', ()=>{
+  const weight = document.getElementById('logWeight').value;
+  const reps = document.getElementById('logReps').value.trim();
+  if(!weight || !reps){
+    return;
+  }
+  const d = new Date();
+  logEntries.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    exercise: logExercise.value,
+    weight: weight,
+    reps: reps,
+    date: (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear(),
+  });
+  saveLogEntries();
+  renderHistory();
+  document.getElementById('logWeight').value = '';
+  document.getElementById('logReps').value = '';
+});
+
+loadLogEntries();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+</script>
+</body>
+</html>
